@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>จำนวนลูกค้าในแต่ละช่วงค่าใช้จ่าย</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+
+    <style>
+        /* ตั้งค่าพื้นฐานสำหรับ container */
+        .chart-container {
+            width: 80%; /* กำหนดความกว้างของกราฟ */
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1); /* ทำให้ดูเหมือนมีเงาเหมือนในรูป */
+            background-color: white;
+        }
+
+        /* จัดรูปแบบชื่อเรื่อง */
+        h2 {
+            text-align: center;
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chart-container">
+        <h2>จำนวนลูกค้าในแต่ละช่วงค่าใช้จ่าย</h2>
+        <canvas id="myChart"></canvas>
+    </div>
+
+    <script>
+        // ข้อมูลกราฟ
+        const labels = [
+            '800 - 2,080 บาท', 
+            '2,080 - 3,360 บาท', 
+            '3,360 - 4,640 บาท', 
+            '4,640 - 5,920 บาท', 
+            '5,920 - 7,200 บาท'
+        ];
+        
+        const data_counts = [6, 7, 2, 3, 2];
+
+        // สีที่ใช้ (ใกล้เคียงกับรูปภาพ)
+        const line_color = 'rgb(31, 120, 180)';   // สีน้ำเงินเข้ม
+        const fill_color = 'rgba(179, 224, 255, 0.8)'; // สีฟ้าอ่อน + โปร่งแสง
+
+        // การตั้งค่ากราฟ
+        const config = {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'จำนวนลูกค้า (คน)',
+                    data: data_counts,
+                    fill: 'start', // เติมพื้นที่ใต้เส้นกราฟจากแกน X
+                    backgroundColor: fill_color,
+                    borderColor: line_color,
+                    tension: 0.1, // ทำให้เส้นกราฟดูโค้งมนเล็กน้อย
+                    pointRadius: 8, // ขนาดจุด
+                    pointBackgroundColor: 'white', // สีในจุด
+                    pointBorderColor: line_color, // สีขอบจุด
+                    pointBorderWidth: 2, // ความหนาขอบจุด
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    title: {
+                        display: false, // ชื่อเรื่องหลักอยู่ด้านบน canvas แล้ว
+                    },
+                    legend: {
+                        display: false // ซ่อน Legend (คำอธิบายชุดข้อมูล)
+                    },
+                    // ตั้งค่า Data Labels (ตัวเลขบนจุด)
+                    datalabels: {
+                        align: 'end', // จัดให้อยู่เหนือจุด
+                        anchor: 'end',
+                        color: 'black',
+                        font: {
+                            weight: 'bold',
+                            size: 12
+                        },
+                        formatter: (value) => {
+                            return value + ' คน'; // เพิ่ม " คน" ต่อท้าย
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'ช่วงค่าใช้จ่าย (บาท)',
+                            font: { size: 12 }
+                        },
+                        grid: {
+                             display: false // ซ่อนเส้นกริดแนวตั้ง
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'จำนวนลูกค้า (คน)',
+                            font: { size: 12 }
+                        },
+                        min: 0,
+                        max: 10, // กำหนดขีดสูงสุดของแกน Y
+                        ticks: {
+                            stepSize: 1 // กำหนดให้มีขีดทุก 1 หน่วย
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)' // เส้นกริดแนวนอนสีเทาอ่อน
+                        }
+                    }
+                }
+            },
+            // ลงทะเบียนปลั๊กอินสำหรับ Data Labels
+            plugins: [ChartDataLabels]
+        };
+
+        // สร้างและแสดงกราฟ
+        const ctx = document.getElementById('myChart').getContext('2d');
+        new Chart(ctx, config);
+
+    </script>
+
+</body>
+</html>

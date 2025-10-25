@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สัดส่วนลูกค้าตามแพลตฟอร์ม</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 700px; /* จำกัดความกว้างให้เหมือนภาพ */
+        }
+        .chart-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .chart-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+        .chart-subtitle {
+            font-size: 16px;
+            color: #666;
+            margin-top: 5px;
+        }
+        .chart-container {
+            height: 350px; /* กำหนดความสูงของกราฟ */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <div class="chart-header">
+            <div class="chart-title">สัดส่วนลูกค้าตามแพลตฟอร์ม</div>
+            <div class="chart-subtitle">ข้อมูลสรุปจากลูกค้าทั้งหมด 20 คน</div>
+        </div>
+        
+        <div class="chart-container flex justify-center items-center">
+            <canvas id="platformPieChart"></canvas>
+        </div>
+    </div>
+
+<script>
+    // ข้อมูลจากภาพ (image_4285a6.png)
+    const PLATFORMS = ['Shopee', 'Lazada', 'Facebook Shop', 'Amazon', 'JD Central'];
+    const CUSTOMER_COUNTS = [7, 5, 3, 3, 2]; // ลูกค้าทั้งหมด 20 คน
+    
+    // รหัสสีที่พยายามเทียบเคียงกับภาพ
+    const CHART_COLORS = [
+        '#46698C', // Shopee (ฟ้าเข้ม)
+        '#F7931E', // Lazada (ส้ม)
+        '#E95454', // Facebook Shop (แดง)
+        '#68A3A7', // Amazon (เขียวอมฟ้า)
+        '#6AA84F'  // JD Central (เขียว)
+    ];
+
+    document.addEventListener('DOMContentLoaded', () => {
+        new Chart(document.getElementById('platformPieChart').getContext('2d'), {
+            type: 'pie',
+            data: {
+                labels: PLATFORMS,
+                datasets: [{
+                    data: CUSTOMER_COUNTS,
+                    backgroundColor: CHART_COLORS,
+                    hoverOffset: 4,
+                    borderWidth: 0, // ตามรูปไม่มีเส้นขอบสีขาว
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right', // Legend อยู่ทางขวาตามรูป
+                        labels: {
+                            padding: 15,
+                            font: { size: 14 },
+                            // ปรับ Label ใน Legend ให้แสดง "(X คน)"
+                            generateLabels: (chart) => {
+                                const data = chart.data.datasets[0].data;
+                                return chart.data.labels.map((label, i) => {
+                                    return {
+                                        text: `${label} (${data[i]} คน)`,
+                                        fillStyle: CHART_COLORS[i],
+                                        strokeStyle: CHART_COLORS[i], // ใช้สีเดียวกับ fillStyle
+                                        lineWidth: 0,
+                                        hidden: isNaN(data[i]) || data[i] === 0,
+                                        index: i
+                                    };
+                                });
+                            }
+                        }
+                    },
+                    tooltip: { 
+                        callbacks: { 
+                            label: (context) => context.label + ': ' + context.formattedValue + ' (' + context.dataset.data[context.dataIndex] + ' คน)' 
+                        } 
+                    },
+                    // เพิ่ม Data Labels ภายในวงกลม (เปอร์เซ็นต์)
+                    datalabels: {
+                        formatter: (value, context) => {
+                            const total = context.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+                            const percentage = ((value / total) * 100).toFixed(0);
+                            
+                            // แสดงทั้งชื่อแพลตฟอร์มและเปอร์เซ็นต์
+                            return context.chart.data.labels[context.dataIndex] + '\n' + percentage + '%';
+                        },
+                        color: '#fff',
+                        font: { weight: 'bold', size: 14 },
+                        align: 'center',
+                        textAlign: 'center'
+                    }
+                }
+            },
+            // ต้องรวม ChartDataLabels plugin
+            plugins: [ChartDataLabels]
+        });
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+
+</body>
+</html>
